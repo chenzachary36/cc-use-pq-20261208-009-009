@@ -141,6 +141,7 @@ test('configuration validates bounded dimensions, actions and unique workload na
   assert.equal(checked.count,8);
   assert.equal(checked.tile,2);
   assert.deepEqual(checked.actions,input.actions);
+  assert.deepEqual(workload({name:'aided',actions:['inspect','assist','submit']}).actions,['inspect','assist','submit']);
   assert.throws(()=>workload({...input,name:'bad name'}),/编号/);
   assert.throws(()=>workload({...input,actions:['review']}),/轨迹/);
   assert.throws(()=>workload({...input,actions:['inspect','review']}),/轨迹/);

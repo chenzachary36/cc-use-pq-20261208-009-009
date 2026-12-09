@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {makeRoll,overview,renderTile,canonicalMarks,summarizeEvidence,versions} from '../mill/pattern.js';
 import {openRecords,receipt} from '../mill/submissions.js';
-import {analyzePixels} from '../workbench/tools/histogram.js';
+import {analyzePixels,suspectRegions} from '../workbench/tools/histogram.js';
 
 const index = makeRoll({count:8});
 const rough = index.tiles[1];
@@ -104,6 +104,32 @@ test('real fabric analysis distinguishes clean and visible flawed swatches',()=>
   assert.ok(broken.rows.some(item=>item.extreme===0));
   assert.equal(broken.rows.reduce((sum,item)=>sum+item.extreme,0),broken.flagged);
   assert.equal(broken.rows.at(-1).end,rough.height);
+});
+
+test('suspect regions cluster anomalous pixels at raw coordinates and stay empty on clean fabric',()=>{
+  const clean = index.tiles[0];
+  assert.deepEqual(suspectRegions(renderTile(index,clean.id),clean.width,clean.height,45),[]);
+  const pixels = renderTile(index,rough.id);
+  const regions = suspectRegions(pixels,rough.width,rough.height,45);
+  const witness = rough.witnesses[0];
+  assert.equal(regions.length,1);
+  assert.ok(Math.abs(regions[0].x-witness.x)<=4 && Math.abs(regions[0].y-witness.y)<=4);
+  assert.ok(regions[0].radius>=witness.radius);
+  assert.ok(regions[0].count>300);
+  assert.deepEqual(suspectRegions(pixels,rough.width,rough.height,45),regions);
+  const synthetic = new Uint8Array(64*64).fill(120);
+  synthetic[10*64+20]=0;
+  synthetic[10*64+21]=0;
+  synthetic[40*64+50]=255;
+  const found = suspectRegions(synthetic,64,64,45);
+  assert.equal(found.length,2);
+  assert.ok(found[0].y<found[1].y);
+  assert.ok(Math.abs(found[0].x-20)<=1 && Math.abs(found[0].y-10)<=1);
+  assert.equal(found[0].count,2);
+  assert.equal(found[1].count,1);
+  assert.ok(Math.abs(found[1].x-50)<=1 && Math.abs(found[1].y-40)<=1);
+  assert.throws(()=>suspectRegions(synthetic,3,3,45),/无法分析/);
+  assert.throws(()=>suspectRegions(synthetic,64,64,0),/阈值/);
 });
 
 test('concurrent resubmission is idempotent and different contents conflict',async()=>{

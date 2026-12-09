@@ -15,6 +15,7 @@ const scenarios=[
   {name:'handheld',version:'twill',actions:['inspect','submit'],width:390,height:760,cpu:2},
   {name:'full-cycle',version:'plain',actions:['inspect','analyze','submit','review'],tile:2},
   {name:'clean',version:'dense',actions:['inspect','analyze'],tile:1},
+  {name:'keyboard-assist',version:'twill',actions:['inspect','assist','submit'],tile:2,width:390,height:760,cpu:2},
 ];
 before(async()=>{
   dir=await mkdtemp(path.join(os.tmpdir(),'loom-browser-'));
@@ -37,7 +38,7 @@ test('Chromium paints grayscale tiles, records annotations and reviews only acti
     assert.ok(item.http.every(row=>row.status===200||row.status===204));
     assert.ok(item.timeline.navigation>0);
   }
-  const [manual,full,clean]=split.samples;
+  const [manual,full,clean,assisted]=split.samples;
   assert.equal(manual.observed.mark.tile,'swatch-02');
   assert.equal(manual.observed.flagged,undefined);
   assert.equal(manual.workerBytes,0);
@@ -51,6 +52,17 @@ test('Chromium paints grayscale tiles, records annotations and reviews only acti
   assert.equal(clean.observed.flagged,0);
   assert.equal(clean.observed.mark,undefined);
   assert.ok(!clean.http.some(row=>row.path==='/api/submissions'));
+  assert.ok(assisted.observed.assist>0);
+  assert.equal(assisted.observed.flagged,undefined);
+  assert.equal(assisted.observed.mark.tile,'swatch-02');
+  assert.deepEqual(assisted.timeline.segments.map(row=>row.step),['home','inspect','assist','submit']);
+  assert.ok(!assisted.timeline.resources.some(row=>row.step==='inspect'&&row.name.endsWith('.js')));
+  assert.ok(assisted.timeline.resources.some(row=>row.name===split.manifest.features.analysis&&row.step==='assist'));
+  assert.equal(assisted.http.filter(row=>row.path==='/'+split.manifest.worker).length,1);
+  assert.ok(assisted.workerBytes>0);
+  assert.ok(assisted.timeline.marks.some(mark=>mark.name==='assist-ready'));
+  assert.ok(totals(assisted).assistMs>0);
+  assert.ok(totals(assisted).blocking<=600);
 });
 
 test('actual report preserves raw observations and catches inconsistencies',async()=>{

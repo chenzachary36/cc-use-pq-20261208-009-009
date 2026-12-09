@@ -64,6 +64,23 @@ test('boundary checks require worker, activated script, and successful tile',()=
   assert.throws(()=>verifyBoundaries(idle,manifest,['inspect','analyze']),/空闲/);
 });
 
+test('assist step shares the analysis chunk and also requires the worker request',()=>{
+  const assistSegments=[{step:'home',begin:0,end:20},{step:'inspect',begin:30,end:60},{step:'assist',begin:70,end:100}];
+  const assistRaw={...raw,resources:[resource('js/shell.js',2,100),resource('tiles/plain/swatch-01',5,200),
+    resource('tiles/plain/swatch-02',35,240),resource('js/analysis.js',75,50)]};
+  const value={timeline:parseTimeline(assistRaw,origin,manifest,assistSegments),http:[
+    {path:'/tiles/plain/swatch-01',bytes:200,status:200},{path:'/js/worker.js',bytes:35,status:200},
+  ]};
+  verifyBoundaries(value,manifest,['inspect','assist']);
+  assert.throws(()=>verifyBoundaries({...value,http:value.http.slice(0,1)},manifest,['inspect','assist']),/Worker/);
+  assert.throws(()=>verifyBoundaries(value,manifest,['inspect']),/Worker/);
+  const manual={timeline:parseTimeline({...assistRaw,resources:assistRaw.resources.slice(0,3)},origin,manifest,
+    [{step:'home',begin:0,end:20},{step:'inspect',begin:30,end:60},{step:'submit',begin:70,end:100}]),http:[
+    {path:'/tiles/plain/swatch-01',bytes:200,status:200},
+  ]};
+  verifyBoundaries(manual,manifest,['inspect','submit']);
+});
+
 test('keeps raw negative Chromium Worker duration separate from document metrics',()=>{
   const record={...resource('js/worker.js',75,35),elapsed:-2.1};
   const result=parseTimeline({...raw,resources:[...raw.resources,record]},origin,manifest,segments);

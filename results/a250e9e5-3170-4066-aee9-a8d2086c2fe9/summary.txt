@@ -1,0 +1,116 @@
+布面质检实训台发布验收
+预算通过
+
+inline 6cc6fd0c79e69bfb028cc7f67ef341ff15807d645acbb92500e0c8a548bfa6ab
+  PASS initialGzip 6628.00 / 12000
+  PASS allScriptGzip 8172.00 / 24000
+manual-mobile Chromium 141.0.7390.37
+  PASS homeMs 742.40 / 5000
+  PASS homeBytes 120504.00 / 205000
+  PASS inspectMs 628.20 / 5000
+  PASS submitMs 164.10 / 4000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 0.00 / 9000
+assisted-review Chromium 141.0.7390.37
+  PASS homeMs 173.90 / 5000
+  PASS homeBytes 120856.00 / 205000
+  PASS inspectMs 205.40 / 5000
+  PASS analysisMs 98.30 / 3000
+  PASS submitMs 115.40 / 4000
+  PASS teacherMs 432.40 / 7000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 1544.00 / 9000
+clean-check Chromium 141.0.7390.37
+  PASS homeMs 246.50 / 5000
+  PASS homeBytes 132792.00 / 205000
+  PASS inspectMs 318.80 / 5000
+  PASS analysisMs 101.70 / 3000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 1544.00 / 9000
+assist-keyboard Chromium 141.0.7390.37
+  PASS homeMs 905.60 / 5000
+  PASS homeBytes 120504.00 / 205000
+  PASS inspectMs 769.60 / 5000
+  PASS assistMs 181.90 / 3000
+  PASS submitMs 180.20 / 4000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 1544.00 / 9000
+
+modular 11dcbde788c43f1a9795ce66c9d38bc374e6dfaa82532c8d3b5c3efc770c4325
+  PASS initialGzip 4501.00 / 12000
+  PASS allScriptGzip 9013.00 / 24000
+manual-mobile Chromium 141.0.7390.37
+  PASS homeMs 739.20 / 5000
+  PASS homeBytes 118377.00 / 205000
+  PASS inspectMs 645.10 / 5000
+  PASS submitMs 164.10 / 4000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 0.00 / 9000
+assisted-review Chromium 141.0.7390.37
+  PASS homeMs 162.50 / 5000
+  PASS homeBytes 118729.00 / 205000
+  PASS inspectMs 204.50 / 5000
+  PASS analysisMs 133.40 / 3000
+  PASS submitMs 116.20 / 4000
+  PASS teacherMs 417.20 / 7000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 1544.00 / 9000
+clean-check Chromium 141.0.7390.37
+  PASS homeMs 243.40 / 5000
+  PASS homeBytes 130665.00 / 205000
+  PASS inspectMs 285.60 / 5000
+  PASS analysisMs 130.60 / 3000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 1544.00 / 9000
+assist-keyboard Chromium 141.0.7390.37
+  PASS homeMs 931.60 / 5000
+  PASS homeBytes 118377.00 / 205000
+  PASS inspectMs 770.00 / 5000
+  PASS assistMs 266.10 / 3000
+  PASS submitMs 183.00 / 4000
+  PASS blocking 0.00 / 600
+  PASS workerBytes 1544.00 / 9000
+
+首屏 gzip 候选减基线 -2127 字节
+manual-mobile
+  homeMs -3.20
+  homeBytes -2127.00
+  inspectMs 16.90
+  inspectBytes 0.00
+  submitMs 0.00
+  submitBytes 0.00
+  blocking 0.00
+  workerBytes 0.00
+assisted-review
+  homeMs -11.40
+  homeBytes -2127.00
+  inspectMs -0.90
+  inspectBytes 0.00
+  analysisMs 35.10
+  analysisBytes 1680.00
+  submitMs 0.80
+  submitBytes 0.00
+  teacherMs -15.20
+  teacherBytes 1888.00
+  blocking 0.00
+  workerBytes 0.00
+clean-check
+  homeMs -3.10
+  homeBytes -2127.00
+  inspectMs -33.20
+  inspectBytes 0.00
+  analysisMs 28.90
+  analysisBytes 1680.00
+  blocking 0.00
+  workerBytes 0.00
+assist-keyboard
+  homeMs 26.00
+  homeBytes -2127.00
+  inspectMs 0.40
+  inspectBytes 0.00
+  assistMs 84.20
+  assistBytes 1680.00
+  submitMs 2.80
+  submitBytes 0.00
+  blocking 0.00
+  workerBytes 0.00

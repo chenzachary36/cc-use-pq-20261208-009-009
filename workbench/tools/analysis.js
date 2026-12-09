@@ -29,19 +29,28 @@ function connect(workerUrl) {
   return current;
 }
 
-function measure(workerUrl,shape,pixels,threshold) {
+function request(workerUrl,shape,pixels,threshold,mode) {
   const connection = connect(workerUrl);
   const id = ++serial;
   const buffer = pixels.slice().buffer;
   return new Promise((resolve,reject) => {
     pending.set(id,{resolve,reject});
     try {
-      connection.postMessage({id,buffer,width:shape.width,height:shape.height,threshold},[buffer]);
+      connection.postMessage({id,buffer,width:shape.width,height:shape.height,threshold,mode},[buffer]);
     } catch (error) {
       pending.delete(id);
       reject(error);
     }
   });
+}
+
+function measure(workerUrl,shape,pixels,threshold) {
+  return request(workerUrl,shape,pixels,threshold);
+}
+
+export async function measureRegions(workerUrl,shape,pixels,threshold) {
+  const result = await request(workerUrl,shape,pixels,threshold,'regions');
+  return result.regions;
 }
 
 function draw(result,target) {

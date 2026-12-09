@@ -14,7 +14,9 @@ button:disabled {opacity:.52;cursor:default}
 .controls {align-items:center}
 .picture {background:#e0e9ee;padding:1rem;min-height:10rem}
 canvas {display:block;max-width:100%;height:auto;image-rendering:pixelated;background:white}
+canvas:focus {outline:3px solid #175472;outline-offset:2px}
 canvas[hidden] {display:none}
+.keys {margin:.6rem 0 0;color:#4a6472;font-size:.86rem}
 #workspace-tools {background:white;padding:1rem}
 #workspace-tools:empty {display:none}
 .histogram {display:flex;align-items:end;height:86px;gap:2px;background:#f2f6fa;padding:3px;max-width:460px}

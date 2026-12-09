@@ -10,7 +10,7 @@ import {verifyBoundaries,totals} from './trace.js';
 
 export const limits = Object.freeze({
   initialGzip:12000,allScriptGzip:24000,homeMs:5000,homeBytes:205000,
-  inspectMs:5000,analysisMs:3000,submitMs:4000,teacherMs:7000,blocking:600,workerBytes:9000,
+  inspectMs:5000,analysisMs:3000,assistMs:3000,submitMs:4000,teacherMs:7000,blocking:600,workerBytes:9000,
 });
 
 function budgets(input={}) {
@@ -50,7 +50,7 @@ export function evaluate(manifest,plan,samples,input) {
     if (ids.size !== work.samples || ids.size !== entries.length ||
         [...ids].some(id => !Number.isInteger(id) || id < 1 || id > work.samples) ||
         browsers.size !== 1) throw new Error('样本不完整、重复或浏览器版本不一致');
-    const expected = ['home',...work.actions.map(action => ({analyze:'analysis',review:'teacher'}[action] ?? action))];
+    const expected = ['home',...work.actions.map(action => ({analyze:'analysis',assist:'assist',review:'teacher'}[action] ?? action))];
     for (const item of entries) {
       if (!isDeepStrictEqual(item.timeline.segments.map(segment => segment.step),expected)) {
         throw new Error('样本的实际轨迹不符');

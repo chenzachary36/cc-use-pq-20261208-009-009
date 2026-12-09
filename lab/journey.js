@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core';
 import {access} from 'node:fs/promises';
 import {startMill} from '../mill/server.js';
-import {analyzePixels} from '../workbench/tools/histogram.js';
+import {analyzePixels,suspectRegions} from '../workbench/tools/histogram.js';
 import {renderTile} from '../mill/pattern.js';
 import {observe,browserEntries,parseTimeline} from './trace.js';
 
@@ -81,6 +81,29 @@ async function analyze(page,tile,roll) {
   return expected;
 }
 
+async function assist(page,tile,roll) {
+  await page.keyboard.press('a');
+  await page.waitForFunction(() => document.querySelector('#swatch').dataset.hints !== undefined);
+  const hints = Number(await page.locator('#swatch').getAttribute('data-hints'));
+  const expected = suspectRegions(renderTile(roll,tile.id),tile.width,tile.height,45).length;
+  check(hints,expected,'辅助疑似区域');
+  check(await page.locator('#assist').getAttribute('aria-pressed'),'true','辅助开关状态');
+  const marked = await page.locator('#mark-count').getAttribute('data-amount');
+  if (hints) {
+    await page.keyboard.press('n');
+    const region = suspectRegions(renderTile(roll,tile.id),tile.width,tile.height,45)[0];
+    check(await page.locator('#swatch').getAttribute('data-cursor'),region.x + ',' + region.y,'键盘定位');
+  }
+  await page.keyboard.press('Enter');
+  check(await page.locator('#mark-count').getAttribute('data-amount'),String(Number(marked) + 1),'键盘确认标记');
+  await page.keyboard.press('Backspace');
+  check(await page.locator('#mark-count').getAttribute('data-amount'),marked,'键盘撤销标记');
+  await page.keyboard.press('a');
+  await page.waitForFunction(() => document.querySelector('#swatch').dataset.assist === 'off');
+  check(await page.locator('#swatch').getAttribute('data-hints'),null,'关闭后清除提示');
+  return hints;
+}
+
 async function submit(page,source,tile) {
   await page.locator('#submit').click();
   await page.waitForFunction(() => Boolean(document.querySelector('#status').dataset.receipt));
@@ -134,6 +157,8 @@ export async function runJourney(browser,folder,workload,sequence) {
         observed.inspect = await runStep(page,segments,'inspect',() => inspect(page,tile,source.roll));
       } else if (action === 'analyze') {
         observed.flagged = await runStep(page,segments,'analysis',() => analyze(page,tile,source.roll));
+      } else if (action === 'assist') {
+        observed.assist = await runStep(page,segments,'assist',() => assist(page,tile,source.roll));
       } else if (action === 'submit') {
         submission = await runStep(page,segments,'submit',() => submit(page,source,tile));
         observed.mark = submission.mark;

@@ -83,7 +83,7 @@ export function verifyBoundaries(sample,manifest,actions) {
     const scripts = new Set(sample.timeline.resources
       .filter(r => r.step === time.step && r.name.endsWith('.js') && r.name !== manifest.worker)
       .map(r => r.name).filter(name => !loaded.has(name)));
-    const entry = {home:manifest.shell,analysis:manifest.features.analysis,teacher:manifest.features.review}[time.step];
+    const entry = {home:manifest.shell,analysis:manifest.features.analysis,assist:manifest.features.analysis,teacher:manifest.features.review}[time.step];
     const expected = entry ? freshAssets(manifest,entry,loaded) : [];
     if (expected.length !== scripts.size || expected.some(name => !scripts.has(name))) {
       throw new Error('脚本加载不符合阶段 ' + time.step + '：' + [...scripts].join(','));
@@ -91,7 +91,7 @@ export function verifyBoundaries(sample,manifest,actions) {
     for (const name of scripts) loaded.add(name);
   }
   const workers = sample.http.filter(row => row.path === '/' + manifest.worker);
-  if (workers.length !== Number(actions.includes('analyze')) ||
+  if (workers.length !== Number(actions.includes('analyze') || actions.includes('assist')) ||
       (workers.length && workers[0].status !== 200)) {
     throw new Error('Worker 请求与分析操作不符');
   }
